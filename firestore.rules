@@ -1,0 +1,91 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // ===============================================================
+    // Assumed Data Model
+    // ===============================================================
+    //
+    // Collection: projects
+    // Fields: title (string), category (string), image (string), order (number)
+    //
+    // Collection: packages
+    // Fields: name (string), price (string), features (list), popular (bool), order (number)
+    //
+    // Collection: contacts
+    // Fields: name (string), email (string), message (string), createdAt (timestamp)
+    //
+    // Document: settings/global
+    // Fields: heroVideoUrl (string), agencyName (string), agencyEmail (string)
+    //
+    // ===============================================================
+
+    // Helper Functions
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isAdmin() {
+      return isAuthenticated() &&
+        (get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin' ||
+          ((request.auth.token.email == "infinitehouseholdlife3@gmail.com" || request.auth.token.email == "laminhtetnaing48@gmail.com") && request.auth.token.email_verified == true));
+    }
+
+    function isValidProject(data) {
+      return data.keys().hasAll(['title', 'category', 'image']) &&
+             data.title is string && data.title.size() > 0 && data.title.size() < 100 &&
+             data.category is string && data.category.size() > 0 && data.category.size() < 50 &&
+             data.image is string && data.image.size() > 0 && data.image.size() < 500;
+    }
+
+    function isValidPackage(data) {
+      return data.keys().hasAll(['name', 'price', 'features']) &&
+             data.name is string && data.name.size() > 0 && data.name.size() < 50 &&
+             data.price is string && data.price.size() > 0 && data.price.size() < 50 &&
+             data.features is list && data.features.size() <= 10;
+    }
+
+    function isValidContact(data) {
+      return data.keys().hasAll(['name', 'email', 'message']) &&
+             data.name is string && data.name.size() > 0 && data.name.size() < 100 &&
+             data.email is string && data.email.matches("^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}$") &&
+             data.message is string && data.message.size() > 0 && data.message.size() < 2000;
+    }
+
+    // Rules
+    match /test/{docId} {
+      allow read: if true;
+    }
+
+    match /users/{userId} {
+      allow read: if isAuthenticated() && (request.auth.uid == userId || isAdmin());
+      allow write: if isAdmin();
+    }
+
+    match /projects/{projectId} {
+      allow read: if true;
+      allow write: if isAdmin() && isValidProject(request.resource.data);
+    }
+
+    match /packages/{packageId} {
+      allow read: if true;
+      allow write: if isAdmin() && isValidPackage(request.resource.data);
+    }
+
+    match /contacts/{contactId} {
+      allow read: if isAdmin();
+      allow create: if true; // Allow AI agent and public to create contacts
+      allow update, delete: if isAdmin();
+    }
+
+    match /appointments/{appointmentId} {
+      allow read: if isAdmin();
+      allow create: if true; // Anyone can book an appointment
+      allow update, delete: if isAdmin();
+    }
+
+    match /settings/{settingId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+  }
+}

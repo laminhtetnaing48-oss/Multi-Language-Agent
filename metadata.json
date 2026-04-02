@@ -1,0 +1,5 @@
+{
+  "name": "Orbit Web Agency",
+  "description": "A high-performance web agency landing page with modern design and conversion-focused sections.",
+  "requestFramePermissions": ["microphone"]
+}

@@ -1,0 +1,91 @@
+{
+  "entities": {
+    "Project": {
+      "title": "Project",
+      "description": "A portfolio project item.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "description": "Project title" },
+        "category": { "type": "string", "description": "Project category (e.g., E-commerce)" },
+        "image": { "type": "string", "description": "Image URL" },
+        "order": { "type": "number", "description": "Display order" }
+      },
+      "required": ["title", "category", "image"]
+    },
+    "Package": {
+      "title": "Package",
+      "description": "A pricing package plan.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "description": "Package name" },
+        "price": { "type": "string", "description": "Price string (e.g., $999)" },
+        "features": { "type": "array", "items": { "type": "string" }, "description": "List of features" },
+        "popular": { "type": "boolean", "description": "Whether it's the most popular plan" },
+        "order": { "type": "number", "description": "Display order" }
+      },
+      "required": ["name", "price", "features"]
+    },
+    "Contact": {
+      "title": "Contact",
+      "description": "A contact form submission.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "description": "Sender name" },
+        "email": { "type": "string", "format": "email", "description": "Sender email" },
+        "message": { "type": "string", "description": "Message content" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Submission timestamp" }
+      },
+      "required": ["name", "email", "message"]
+    },
+    "Appointment": {
+      "title": "Appointment",
+      "description": "An appointment scheduled via AI voice agent.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "description": "Client name" },
+        "email": { "type": "string", "format": "email", "description": "Client email" },
+        "date": { "type": "string", "description": "Appointment date" },
+        "time": { "type": "string", "description": "Appointment time" },
+        "service": { "type": "string", "description": "Requested service" },
+        "notes": { "type": "string", "description": "Additional notes" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Creation timestamp" }
+      },
+      "required": ["name", "email", "date", "time"]
+    },
+    "Settings": {
+      "title": "Settings",
+      "description": "Global agency settings.",
+      "type": "object",
+      "properties": {
+        "heroVideoUrl": { "type": "string", "description": "URL for the hero background video" },
+        "agencyName": { "type": "string", "description": "Agency name" },
+        "agencyEmail": { "type": "string", "description": "Agency contact email" },
+        "heroBadge": { "type": "string", "description": "Hero section badge text" },
+        "heroTitle": { "type": "string", "description": "Hero section title" },
+        "heroDescription": { "type": "string", "description": "Hero section description" },
+        "processTitle": { "type": "string", "description": "Process section title" },
+        "pricingTitle": { "type": "string", "description": "Pricing section title" },
+        "projectsTitle": { "type": "string", "description": "Projects section title" },
+        "contactTitle": { "type": "string", "description": "Contact section title" }
+      }
+    }
+  },
+  "firestore": {
+    "/projects/{projectId}": {
+      "schema": "Project",
+      "description": "Collection of portfolio projects."
+    },
+    "/packages/{packageId}": {
+      "schema": "Package",
+      "description": "Collection of pricing plans."
+    },
+    "/contacts/{contactId}": {
+      "schema": "Contact",
+      "description": "Collection of contact form submissions."
+    },
+    "/settings/global": {
+      "schema": "Settings",
+      "description": "Global agency configuration."
+    }
+  }
+}
